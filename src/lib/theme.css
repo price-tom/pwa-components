@@ -1,0 +1,40 @@
+/*
+ * Utilities the components use. Import this after `@import 'tailwindcss'` in the app's CSS,
+ * along with `@source` pointing at this package, and define the Catppuccin colour tokens
+ * the components use: base, text, red, surface-0/1, subtext-0/1 and overlay-0/1/2.
+ */
+
+/* An app's own --color-caption wins over this. */
+@theme default {
+	--color-caption: var(--color-overlay-1);
+}
+
+/* `press` marks a button busy with aria-disabled; it shouldn't take clicks while it is. */
+[aria-disabled='true'] {
+	pointer-events: none;
+}
+
+@utility rounded-button {
+	@apply flex items-center justify-center rounded-md bg-text/70 px-4 py-2 font-semibold text-base shadow hover:bg-text hover:text-base disabled:bg-overlay-0 disabled:text-overlay-2 disabled:shadow-none;
+	@apply aria-disabled:bg-overlay-0 aria-disabled:text-overlay-2 aria-disabled:shadow-none;
+	@apply focus-visible:ring-2 focus-visible:ring-text/50 focus-visible:ring-offset-2 focus-visible:ring-offset-base;
+	@apply transition-[scale,background-color,color] duration-100 data-pressed:scale-98 motion-reduce:transition-none;
+}
+
+@utility glass-button {
+	@apply flex size-12 cursor-pointer items-center justify-center rounded-full bg-surface-0 text-text hover:bg-surface-1 aria-pressed:bg-text aria-pressed:text-base;
+	@apply focus-visible:ring-2 focus-visible:ring-text/50 focus-visible:ring-offset-2 focus-visible:ring-offset-base;
+	@apply transition-[scale,background-color] duration-100 data-pressed:scale-92 motion-reduce:transition-none;
+}
+
+@utility interactive-2 {
+	@apply cursor-pointer;
+	@apply transition-[scale,opacity] duration-100 data-pressed:scale-95 disabled:cursor-default disabled:opacity-50 aria-disabled:opacity-50 motion-reduce:transition-none;
+	@apply flex flex-col items-center justify-center rounded-xl border aria-pressed:bg-text/15;
+	@apply px-3 py-1;
+	@apply focus-visible:ring-2 focus-visible:ring-text/50 focus-visible:ring-offset-2 focus-visible:ring-offset-base;
+}
+
+@utility caption {
+	@apply text-sm text-caption;
+}

@@ -1,0 +1,4 @@
+package-lock.json
+dist
+.svelte-kit
+node_modules

@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@import '../lib/theme.css';
+
+/* Catppuccin Latte, for the showcase only: apps bring their own. */
+@theme {
+	--color-red: hsl(347deg, 87%, 44%);
+	--color-text: hsl(234deg, 16%, 35%);
+	--color-subtext-1: hsl(233deg, 13%, 41%);
+	--color-subtext-0: hsl(233deg, 10%, 47%);
+	--color-overlay-2: hsl(232deg, 10%, 53%);
+	--color-overlay-1: hsl(231deg, 10%, 59%);
+	--color-overlay-0: hsl(228deg, 11%, 65%);
+	--color-surface-1: hsl(225deg, 14%, 77%);
+	--color-surface-0: hsl(223deg, 16%, 83%);
+	--color-base: hsl(220deg, 23%, 95%);
+}
