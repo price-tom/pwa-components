@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte'
+	import type { ClassValue } from 'svelte/elements'
 	import { pop, veil } from '../motion/transitions.ts'
 
 	interface Props {
 		labelledby: string
+		/** The dialog, which covers the screen; the app draws its backdrop here. */
+		class?: ClassValue
+		/** The frame around the content, which a click outside of counts as outside. */
+		frameClass?: ClassValue
 		focus?: string
 		outsideClick?: 'closes' | 'closes-until-edited'
-		fullScreen?: boolean
 		oncancel: () => void
 		onkeydown?: (event: KeyboardEvent) => void
 		children: Snippet
@@ -16,7 +20,8 @@
 		labelledby,
 		focus,
 		outsideClick = 'closes-until-edited',
-		fullScreen = false,
+		class: className,
+		frameClass,
 		oncancel,
 		onkeydown,
 		children
@@ -99,10 +104,6 @@
 	}
 </script>
 
-<!--
-	The dialog itself covers the screen and draws the dimmed backdrop, rather than ::backdrop,
-	because older WebViews don't let ::backdrop use the theme's colour variables.
--->
 <dialog
 	bind:this={dialog}
 	aria-labelledby={labelledby}
@@ -110,19 +111,11 @@
 	onkeydown={handleKeydown}
 	onclick={handleClick}
 	oninput={handleInput}
-	class={[
-		'm-0 size-full max-h-none max-w-none items-center justify-center border-0 bg-surface-1/60 text-inherit backdrop-blur-sm open:flex backdrop:bg-transparent',
-		fullScreen ? 'p-0' : 'p-3'
-	]}
+	class={className}
 	in:veil
 	out:veil
 >
-	<div
-		bind:this={frame}
-		class={['flex justify-center', fullScreen ? 'h-full w-full max-h-none' : 'max-h-full w-full']}
-		in:pop
-		out:pop
-	>
+	<div bind:this={frame} class={frameClass} in:pop out:pop>
 		{@render children()}
 	</div>
 </dialog>

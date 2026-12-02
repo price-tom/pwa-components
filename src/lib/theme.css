@@ -1,19 +1,6 @@
-/*
- * Utilities the components use. Import this after `@import 'tailwindcss'` in the app's CSS,
- * along with `@source` pointing at this package, and define the Catppuccin colour tokens
- * the components use: base, text, red, surface-0/1, subtext-0/1 and overlay-0/1/2.
- */
-
-/* An app's own --color-caption wins over this. */
-@theme default {
-	--color-caption: var(--color-overlay-1);
-}
+/* Import this after `@import 'tailwindcss'` in the app's CSS. The components have no look of their own. */
 
 /* `press` marks a button busy with aria-disabled; it shouldn't take clicks while it is. */
 [aria-disabled='true'] {
 	pointer-events: none;
-}
-
-@utility caption {
-	@apply text-sm text-caption;
 }
