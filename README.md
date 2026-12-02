@@ -5,7 +5,7 @@ Svelte 5 components, layout and sign-in guards shared by SvelteKit 3 PWAs (cbrz 
 ## Install
 
 ```sh
-npm install github:price-tom/pwa-components#v0.2.0
+npm install github:price-tom/pwa-components#v0.3.0
 ```
 
 npm runs `prepare`, which builds `dist/` from the tag.
@@ -25,7 +25,7 @@ The components use the app's Catppuccin colour tokens: `base`, `text`, `red`, `s
 
 - Dialogs: `Dialog`, `DialogPanel` (its header button is the app's `closeButton` snippet, given the function that closes the panel), `DialogSection`, `MessageDialog`
 - Forms: `EmailCodeForm` (the API calls are passed in), `PasswordForm`, `Checkbox`
-- Buttons: `Button` has no look of its own. It renders a `<button>`, or an `<a>` given `href`, and uses `press` to show it's pressed and to stay inactive while an action's promise is unsettled. `RoundedButton` is `Button` with the shared rounded look. Apps build their other buttons on `Button`.
+- Buttons: `Button` has no look of its own. It renders a `<button>`, or an `<a>` given `href`, and uses `press` to show it's pressed and to stay inactive while an action's promise is unsettled. Apps build their styled buttons on it. `MessageDialog`, `EmailCodeForm`, `PasswordForm` and `AccessGate` draw their buttons with the app's button, passed as `button` (a `ButtonComponent`).
 - Layout: `MainColumn`, `MainNav` (given `NavItem`s), `MainNavButton`, `HeaderBar`, `GridHeading` (with an optional `action` snippet beside the heading), `LoadingBlocker`
 - `press`, `submit` and `untilPageReturns`; the `pop` and `veil` transitions; the boot splash helpers
 
@@ -49,7 +49,11 @@ Call `configureReturnTo({ key: 'my-app.return-to' })` once at startup.
 no access or retry dialog until they can:
 
 ```svelte
-<AccessGate check={() => placeAccess(id)} unlock={(password) => unlockPlace(id, password)}>
+<AccessGate
+	button={RoundedButton}
+	check={() => placeAccess(id)}
+	unlock={(password) => unlockPlace(id, password)}
+>
 	{#snippet signIn()}<SignIn />{/snippet}
 	{#snippet children(open)}<Place name={open.name} />{/snippet}
 </AccessGate>

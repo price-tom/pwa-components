@@ -1,5 +1,6 @@
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import Button from '../components/button/Button.svelte'
 import AccessGate from './AccessGate.svelte'
 import type { Access } from './access.ts'
 import { configureReturnTo, takeReturnTo } from './return-to.ts'
@@ -30,7 +31,10 @@ function gate(props: {
 }) {
 	const target = document.createElement('div')
 	document.body.append(target)
-	const component = mount(AccessGate<Place>, { target, props: { signIn, children, ...props } })
+	const component = mount(AccessGate<Place>, {
+		target,
+		props: { button: Button, signIn, children, ...props }
+	})
 	flushSync()
 	cleanup = () => unmount(component)
 	return component
@@ -135,6 +139,7 @@ describe('AccessGate', () => {
 		let answerWednesday: (access: Access<Place>) => void = () => {}
 		const onopen = vi.fn()
 		const props = $state({
+			button: Button,
 			signIn,
 			children,
 			onopen,

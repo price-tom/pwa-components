@@ -33,11 +33,13 @@
 	import Dialog from '../components/Dialog.svelte'
 	import LoadingBlocker from '../components/LoadingBlocker.svelte'
 	import PasswordForm from '../components/PasswordForm.svelte'
-	import RoundedButton from '../components/button/RoundedButton.svelte'
+	import type { ButtonComponent } from '../components/button/button.ts'
 	import type { Access, OpenAccess } from './access.ts'
 	import { rememberReturnTo } from './return-to.ts'
 
 	interface Props {
+		/** The app's button, built on `Button`, to draw this component's buttons with. */
+		button: ButtonComponent
 		/** Asked again whenever it, or what it reads before it first awaits, changes. */
 		check: () => Promise<Access<Open>>
 		/** Given the password and the place's name. Without it, a password is shown as no access. */
@@ -53,6 +55,7 @@
 	}
 
 	let {
+		button: AppButton,
 		check,
 		unlock,
 		onopen,
@@ -119,6 +122,7 @@
 				{@const name = answer.name}
 				<h2 id="access-gate-title" class="text-2xl font-bold">{name}</h2>
 				<PasswordForm
+					button={AppButton}
 					id="access-gate-password"
 					label={copy.password}
 					action={copy.unlock}
@@ -127,11 +131,11 @@
 			{:else if state === 'denied'}
 				<h2 id="access-gate-title" class="text-2xl font-bold">{copy.deniedTitle}</h2>
 				<p>{copy.denied}</p>
-				<RoundedButton onclick={onleave} data-testid="leave">{copy.back}</RoundedButton>
+				<AppButton onclick={onleave} data-testid="leave">{copy.back}</AppButton>
 			{:else}
 				<h2 id="access-gate-title" class="text-2xl font-bold">{copy.errorTitle}</h2>
 				<p>{copy.error}</p>
-				<RoundedButton onclick={retry} data-testid="retry">{copy.retry}</RoundedButton>
+				<AppButton onclick={retry} data-testid="retry">{copy.retry}</AppButton>
 			{/if}
 		</div>
 	</Dialog>
