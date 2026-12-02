@@ -5,7 +5,7 @@ Svelte 5 components, layout and sign-in guards shared by SvelteKit 3 PWAs (cbrz 
 ## Install
 
 ```sh
-npm install github:price-tom/pwa-components#v0.1.0
+npm install github:price-tom/pwa-components#v0.2.0
 ```
 
 npm runs `prepare`, which builds `dist/` from the tag.
@@ -23,10 +23,10 @@ The components use the app's Catppuccin colour tokens: `base`, `text`, `red`, `s
 
 ## `pwa-components`
 
-- Dialogs: `Dialog`, `DialogPanel`, `DialogSection`, `MessageDialog`
+- Dialogs: `Dialog`, `DialogPanel` (its header button is the app's `closeButton` snippet, given the function that closes the panel), `DialogSection`, `MessageDialog`
 - Forms: `EmailCodeForm` (the API calls are passed in), `PasswordForm`, `Checkbox`
-- Buttons: `Button`, `RoundedButton`, `PillButton`, `GlassButton`, which use `press` to show a pending state while an action's promise is unsettled
-- Layout: `MainColumn`, `MainNav` (given `NavItem`s), `MainNavButton`, `HeaderBar`, `GridHeading`, `LoadingBlocker`
+- Buttons: `Button` has no look of its own. It renders a `<button>`, or an `<a>` given `href`, and uses `press` to show it's pressed and to stay inactive while an action's promise is unsettled. `RoundedButton` is `Button` with the shared rounded look. Apps build their other buttons on `Button`.
+- Layout: `MainColumn`, `MainNav` (given `NavItem`s), `MainNavButton`, `HeaderBar`, `GridHeading` (with an optional `action` snippet beside the heading), `LoadingBlocker`
 - `press`, `submit` and `untilPageReturns`; the `pop` and `veil` transitions; the boot splash helpers
 
 ## `pwa-components/guard`

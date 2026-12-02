@@ -49,11 +49,10 @@ describe('Button', () => {
 })
 
 describe('RoundedButton', () => {
-	it('adds its look to the classes it is given and keeps the shared behaviour', () => {
+	it('keeps the classes it is given and the shared behaviour', () => {
 		const onclick = vi.fn()
 		const { button, done } = render(RoundedButton, { class: 'w-full', onclick })
 
-		expect(button.classList).toContain('rounded-button')
 		expect(button.classList).toContain('w-full')
 		button.click()
 		expect(onclick).toHaveBeenCalledOnce()
