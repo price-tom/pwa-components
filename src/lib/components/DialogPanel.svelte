@@ -2,13 +2,13 @@
 	import type { Snippet } from 'svelte'
 	import Dialog from './Dialog.svelte'
 	import HeaderBar from './HeaderBar.svelte'
-	import PillButton from './button/PillButton.svelte'
 
 	interface Props {
 		id: string
 		heading: string
 		count?: string
-		close: string
+		/** The header's button, given the function that closes the panel. */
+		closeButton: Snippet<[close: () => void]>
 		oncancel: () => void
 		focus?: string
 		outsideClick?: 'closes' | 'closes-until-edited'
@@ -21,7 +21,7 @@
 		id,
 		heading,
 		count,
-		close,
+		closeButton,
 		oncancel,
 		focus,
 		outsideClick,
@@ -40,7 +40,7 @@
 	>
 		<HeaderBar>
 			{#snippet actions()}
-				<PillButton onclick={oncancel}>{close}</PillButton>
+				{@render closeButton(oncancel)}
 			{/snippet}
 			{#snippet title()}
 				<h2 {id} class="truncate text-2xl leading-none">{heading}</h2>
