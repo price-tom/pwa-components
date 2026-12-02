@@ -1,6 +1,6 @@
 {
 	"name": "pwa-components",
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"files": [
 		"dist",
 		"!dist/**/*.test.*",
@@ -61,7 +61,7 @@
 		"svelte": "^5.59.0"
 	},
 	"private": true,
-	"description": "Shared Svelte 5 components, layout and sign-in guards for SvelteKit 3 PWAs",
+	"description": "Unstyled Svelte 5 behaviour and sign-in guards for SvelteKit 3 PWAs",
 	"engines": {
 		"node": ">=22.17"
 	}

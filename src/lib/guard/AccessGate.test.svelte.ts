@@ -1,7 +1,6 @@
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import Button from '../components/button/Button.svelte'
-import AccessGate from './AccessGate.svelte'
+import AccessGate, { type Gate } from './AccessGate.svelte'
 import type { Access } from './access.ts'
 import { configureReturnTo, takeReturnTo } from './return-to.ts'
 
@@ -9,15 +8,22 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn() }))
 
 type Place = { name: string }
 
-const signIn = createRawSnippet(() => ({ render: () => '<p data-testid="sign-in"></p>' }))
 const children = createRawSnippet((open: () => Place) => ({
 	render: () => `<p data-testid="inside">${open().name}</p>`
 }))
+const checking = createRawSnippet(() => ({ render: () => '<p data-testid="checking"></p>' }))
+
+let shown: Gate | null = null
+const closed = createRawSnippet((gate: () => Gate) => {
+	shown = gate()
+	return { render: () => `<p data-testid="gate-${gate().state}"></p>` }
+})
 
 let cleanup: (() => void) | null = null
 afterEach(() => {
 	cleanup?.()
 	cleanup = null
+	shown = null
 	document.body.innerHTML = ''
 })
 
@@ -33,21 +39,26 @@ function gate(props: {
 	document.body.append(target)
 	const component = mount(AccessGate<Place>, {
 		target,
-		props: { button: Button, signIn, children, ...props }
+		props: { checking, closed, children, ...props }
 	})
 	flushSync()
 	cleanup = () => unmount(component)
 	return component
 }
 
-const settle = () => vi.waitFor(() => expect(byTestId('access-gate-checking')).toBeNull())
+const settle = () => vi.waitFor(() => expect(byTestId('checking')).toBeNull())
+
+function current<S extends Gate['state']>(state: S) {
+	expect(shown?.state).toBe(state)
+	return shown as Extract<Gate, { state: S }>
+}
 
 describe('AccessGate', () => {
-	it('shows a spinner while it checks, then lets the visitor in', async () => {
+	it('draws the app’s checking snippet while it checks, then lets the visitor in', async () => {
 		const onopen = vi.fn()
 		gate({ check: async () => ({ access: 'open', name: 'Tuesday' }), onopen })
 
-		expect(byTestId('access-gate-checking')).not.toBeNull()
+		expect(byTestId('checking')).not.toBeNull()
 		await settle()
 
 		expect(byTestId('inside')?.textContent).toBe('Tuesday')
@@ -60,17 +71,16 @@ describe('AccessGate', () => {
 		gate({ check: async () => ({ access: 'sign_in' }) })
 		await settle()
 
-		expect(byTestId('access-gate-sign_in')).not.toBeNull()
-		expect(byTestId('sign-in')).not.toBeNull()
+		expect(byTestId('gate-sign_in')).not.toBeNull()
 		expect(takeReturnTo()).toBe('/tuesday?x=1')
 	})
 
-	it('sends a visitor without access away', async () => {
+	it('lets a visitor without access leave', async () => {
 		const onleave = vi.fn()
 		gate({ check: async () => ({ access: 'denied' }), onleave })
 		await settle()
 
-		byTestId('leave')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+		current('denied').leave()
 
 		expect(onleave).toHaveBeenCalledOnce()
 	})
@@ -79,7 +89,7 @@ describe('AccessGate', () => {
 		gate({ check: async () => ({ access: 'password', name: 'Tuesday' }) })
 		await settle()
 
-		expect(byTestId('access-gate-denied')).not.toBeNull()
+		expect(byTestId('gate-denied')).not.toBeNull()
 	})
 
 	it('checks again after a failure', async () => {
@@ -89,9 +99,8 @@ describe('AccessGate', () => {
 			.mockResolvedValueOnce({ access: 'open', name: 'Tuesday' })
 		gate({ check })
 		await settle()
-		expect(byTestId('access-gate-error')).not.toBeNull()
 
-		byTestId('retry')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+		current('error').retry()
 
 		await vi.waitFor(() => expect(byTestId('inside')).not.toBeNull())
 		expect(check).toHaveBeenCalledTimes(2)
@@ -104,21 +113,15 @@ describe('AccessGate', () => {
 			.mockResolvedValueOnce({ access: 'open', name: 'Tuesday' })
 		gate({ check: async () => ({ access: 'password', name: 'Tuesday' }), unlock })
 		await settle()
+		const password = current('password')
+		expect(password.name).toBe('Tuesday')
 
-		const attempt = async (password: string) => {
-			const input = document.getElementById('access-gate-password') as HTMLInputElement
-			input.value = password
-			input.dispatchEvent(new Event('input', { bubbles: true }))
-			flushSync()
-			input.form!.requestSubmit()
-		}
-
-		await attempt('wrong')
-		await vi.waitFor(() => expect(document.querySelector('[role="alert"]')).not.toBeNull())
+		expect(await password.unlock('wrong')).toBe(false)
 		expect(byTestId('inside')).toBeNull()
 
-		await attempt('ave maria')
-		await vi.waitFor(() => expect(byTestId('inside')).not.toBeNull())
+		expect(await password.unlock('ave maria')).toBe(true)
+		flushSync()
+		expect(byTestId('inside')).not.toBeNull()
 		expect(unlock).toHaveBeenLastCalledWith('ave maria', 'Tuesday')
 	})
 
@@ -139,8 +142,7 @@ describe('AccessGate', () => {
 		let answerWednesday: (access: Access<Place>) => void = () => {}
 		const onopen = vi.fn()
 		const props = $state({
-			button: Button,
-			signIn,
+			closed,
 			children,
 			onopen,
 			check: () => new Promise<Access<Place>>((resolve) => (answerTuesday = resolve))
