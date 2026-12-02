@@ -1,16 +1,18 @@
 <script lang="ts">
 	import Dialog from './Dialog.svelte'
-	import RoundedButton from './button/RoundedButton.svelte'
+	import type { ButtonComponent } from './button/button.ts'
 	import { submit } from '../interaction/press.ts'
 
 	interface Props {
+		/** The app's button, built on `Button`, to draw this component's buttons with. */
+		button: ButtonComponent
 		title: string
 		message: string
 		confirm?: { label: string; action: () => Promise<unknown> }
 		onclose: () => void
 	}
 
-	let { title, message, confirm, onclose }: Props = $props()
+	let { button: AppButton, title, message, confirm, onclose }: Props = $props()
 
 	let problem = $state('')
 
@@ -39,9 +41,9 @@
 		{/if}
 
 		<div class="flex gap-3">
-			<RoundedButton type="submit">{confirm?.label ?? 'OK'}</RoundedButton>
+			<AppButton type="submit">{confirm?.label ?? 'OK'}</AppButton>
 			{#if confirm}
-				<RoundedButton onclick={onclose}>Cancel</RoundedButton>
+				<AppButton onclick={onclose}>Cancel</AppButton>
 			{/if}
 		</div>
 	</form>

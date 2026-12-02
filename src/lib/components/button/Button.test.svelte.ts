@@ -1,7 +1,6 @@
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import Button from './Button.svelte'
-import RoundedButton from './RoundedButton.svelte'
 
 const children = createRawSnippet(() => ({ render: () => '<span>Save</span>' }))
 const settle = () => new Promise((r) => setTimeout(r))
@@ -44,18 +43,6 @@ describe('Button', () => {
 		finish()
 		await settle()
 		expect(button.hasAttribute('aria-disabled')).toBe(false)
-		done()
-	})
-})
-
-describe('RoundedButton', () => {
-	it('keeps the classes it is given and the shared behaviour', () => {
-		const onclick = vi.fn()
-		const { button, done } = render(RoundedButton, { class: 'w-full', onclick })
-
-		expect(button.classList).toContain('w-full')
-		button.click()
-		expect(onclick).toHaveBeenCalledOnce()
 		done()
 	})
 })

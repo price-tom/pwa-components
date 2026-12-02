@@ -1,5 +1,6 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
+import Button from './button/Button.svelte'
 import MessageDialog from './MessageDialog.svelte'
 
 HTMLDialogElement.prototype.showModal = function () {
@@ -20,7 +21,13 @@ function open(props: Record<string, unknown> = {}) {
 	document.body.append(target)
 	const component = mount(MessageDialog, {
 		target,
-		props: { title: 'Delete Comics?', message: 'Members lose access.', onclose, ...props }
+		props: {
+			button: Button,
+			title: 'Delete Comics?',
+			message: 'Members lose access.',
+			onclose,
+			...props
+		}
 	})
 	flushSync()
 	const cancel = () => target.querySelector<HTMLButtonElement>('button[type="button"]')

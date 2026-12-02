@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import RoundedButton from './button/RoundedButton.svelte'
+	import type { ButtonComponent } from './button/button.ts'
 	import { submit } from '../interaction/press.ts'
 
 	interface Props {
+		/** The app's button, built on `Button`, to draw this component's buttons with. */
+		button: ButtonComponent
 		label: string
 		action: string
 		/** Resolves to a problem to show, or nothing when the password was accepted. */
@@ -12,7 +14,7 @@
 		children?: Snippet
 	}
 
-	let { label, action, unlock, id = 'password', children }: Props = $props()
+	let { button: AppButton, label, action, unlock, id = 'password', children }: Props = $props()
 
 	let password = $state('')
 	let problem = $state('')
@@ -32,7 +34,7 @@
 	{/if}
 
 	<div class="flex gap-3">
-		<RoundedButton type="submit" disabled={!password}>{action}</RoundedButton>
+		<AppButton type="submit" disabled={!password}>{action}</AppButton>
 		{@render children?.()}
 	</div>
 </form>

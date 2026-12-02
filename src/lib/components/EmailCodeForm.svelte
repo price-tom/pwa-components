@@ -1,12 +1,14 @@
 <script lang="ts">
 	import type { Attachment } from 'svelte/attachments'
 	import Dialog from './Dialog.svelte'
-	import RoundedButton from './button/RoundedButton.svelte'
+	import type { ButtonComponent } from './button/button.ts'
 	import { submit } from '../interaction/press.ts'
 	import { exit } from '../motion/motion.ts'
 	import { pop } from '../motion/transitions.ts'
 
 	interface Props {
+		/** The app's button, built on `Button`, to draw this component's buttons with. */
+		button: ButtonComponent
 		sendCode: (email: string) => Promise<unknown>
 		verifyCode: (email: string, code: string) => Promise<unknown>
 		onsignedin: () => unknown
@@ -14,7 +16,14 @@
 		title?: string
 	}
 
-	let { sendCode, verifyCode, onsignedin, oncancel, title = 'Sign in with Email' }: Props = $props()
+	let {
+		button: AppButton,
+		sendCode,
+		verifyCode,
+		onsignedin,
+		oncancel,
+		title = 'Sign in with Email'
+	}: Props = $props()
 
 	type Form = { email: string; code: string }
 
@@ -110,10 +119,8 @@
 						</div>
 
 						<div class="flex flex-col gap-2">
-							<RoundedButton type="submit" disabled={!valid} data-testid="continue">
-								CONTINUE
-							</RoundedButton>
-							<RoundedButton onclick={oncancel} data-testid="cancel">CANCEL</RoundedButton>
+							<AppButton type="submit" disabled={!valid} data-testid="continue">CONTINUE</AppButton>
+							<AppButton onclick={oncancel} data-testid="cancel">CANCEL</AppButton>
 						</div>
 					</div>
 				{/if}
