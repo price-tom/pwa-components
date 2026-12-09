@@ -5,7 +5,7 @@ Unstyled Svelte 5 behaviour (buttons, dialogs, access and sign-in guards) shared
 ## Install
 
 ```sh
-npm install github:price-tom/pwa-components#v0.4.0
+npm install github:price-tom/pwa-components#v0.5.0
 ```
 
 npm runs `prepare`, which builds `dist/` from the tag.
@@ -22,7 +22,8 @@ passing classes or wrapping a component, so changing a look never needs a change
 ## `pwa-components`
 
 - `Button`: renders a `<button>`, or an `<a>` given `href`, and uses `press` to show it's pressed
-  and to stay inactive while an action's promise is unsettled. Apps build their buttons on it.
+  and to stay inactive while an action's promise is unsettled. Both carry `data-button`, so the app can
+  style link buttons and buttons together. Apps build their buttons on it.
 - `Dialog`: a modal `<dialog>` that keeps focus inside, closes on Escape and, unless edited, on a
   click outside, and puts focus back when it closes. Style it with `class` (the dialog, which
   covers the screen) and `frameClass` (the frame around the content).

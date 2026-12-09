@@ -13,11 +13,11 @@
 </script>
 
 {#if rest.href === undefined}
-	<button type="button" {...rest} {@attach press((event) => onclick?.(event))}>
+	<button type="button" data-button {...rest} {@attach press((event) => onclick?.(event))}>
 		{@render children?.()}
 	</button>
 {:else}
-	<a {...rest} {@attach press((event) => onclick?.(event))}>
+	<a data-button {...rest} {@attach press((event) => onclick?.(event))}>
 		{@render children?.()}
 	</a>
 {/if}
