@@ -30,6 +30,16 @@ describe('Button', () => {
 		done()
 	})
 
+	it('marks a link as a button so the app can style both alike', () => {
+		const target = document.createElement('div')
+		document.body.append(target)
+		const instance = mount(Button, { target, props: { children, href: '/somewhere' } })
+		flushSync()
+
+		expect(target.querySelector('a')!.hasAttribute('data-button')).toBe(true)
+		unmount(instance)
+	})
+
 	it('stays inactive while its action runs', async () => {
 		let finish!: () => void
 		const onclick = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
